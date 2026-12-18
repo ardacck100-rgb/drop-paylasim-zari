@@ -57,6 +57,29 @@ pub fn roll_d6<R: RandomSource>(rng: &mut R) -> u32 {
     uniform_in_range(rng, DIE_MIN, DIE_MAX)
 }
 
+/// Bir partide en fazla oyuncu sayısı.
+pub const MAX_PLAYERS: usize = 8;
+
+/// En yüksek sonucu alan oyuncuları işaretler.
+///
+/// `top[i]` yalnızca `results[i]` en yüksek değere eşitse `true` olur.
+/// Dönüş değeri en yüksek değeri alan oyuncu sayısıdır:
+/// `1` → tek kazanan, `2+` → beraberlik, `0` → hiç sonuç yok.
+pub fn mark_top(results: &[u32], top: &mut [bool]) -> usize {
+    let n = results.len().min(top.len());
+    let Some(&best) = results[..n].iter().max() else {
+        return 0;
+    };
+    let mut count = 0;
+    for i in 0..n {
+        top[i] = results[i] == best;
+        if top[i] {
+            count += 1;
+        }
+    }
+    count
+}
+
 // =========================================================
 // 4. WEBASSEMBLY ARAYÜZÜ (yalnızca tarayıcı derlemesinde)
 // =========================================================
@@ -92,6 +115,39 @@ mod wasm {
     #[unsafe(no_mangle)]
     pub extern "C" fn random_in_range(min: u32, max: u32) -> u32 {
         uniform_in_range(&mut CryptoRng, min, max)
+    }
+
+    // JavaScript ile veri alışverişi için sabit tamponlar.
+    // JS sonuçları RESULTS'a yazar, mark_top_players çağırır, TOP'u okur.
+    static mut RESULTS: [u32; MAX_PLAYERS] = [0; MAX_PLAYERS];
+    static mut TOP: [u8; MAX_PLAYERS] = [0; MAX_PLAYERS];
+
+    /// Sonuç tamponunun bellek adresi (JS buraya `Uint32Array` ile yazar).
+    #[unsafe(no_mangle)]
+    pub extern "C" fn results_ptr() -> *mut u32 {
+        (&raw mut RESULTS).cast()
+    }
+
+    /// En yüksek bayrakları tamponunun adresi (1 = en yüksek sonucu aldı).
+    #[unsafe(no_mangle)]
+    pub extern "C" fn top_ptr() -> *mut u8 {
+        (&raw mut TOP).cast()
+    }
+
+    /// İlk `len` sonuca bakarak en yüksekleri TOP'a işaretler.
+    /// Dönüş: en yüksek değeri alan oyuncu sayısı (1 = tek kazanan).
+    #[unsafe(no_mangle)]
+    pub extern "C" fn mark_top_players(len: u32) -> u32 {
+        let n = (len as usize).min(MAX_PLAYERS);
+        // SAFETY: wasm tek iş parçacıklıdır; tamponlara yalnızca bu
+        // çağrı sırasında erişilir.
+        let (results, top) = unsafe { (&*(&raw const RESULTS), &mut *(&raw mut TOP)) };
+        let mut flags = [false; MAX_PLAYERS];
+        let count = mark_top(&results[..n], &mut flags[..n]);
+        for i in 0..MAX_PLAYERS {
+            top[i] = u8::from(i < n && flags[i]);
+        }
+        count as u32
     }
 
     #[panic_handler]
@@ -170,6 +226,33 @@ mod tests {
             // Beklenen 100_000; %2'den fazla sapma olmamalı.
             assert!((98_000..=102_000).contains(&c), "{counts:?}");
         }
+    }
+
+    #[test]
+    fn tek_kazanan_isaretlenir() {
+        let mut top = [false; 4];
+        assert_eq!(mark_top(&[3, 6, 2, 5], &mut top), 1);
+        assert_eq!(top, [false, true, false, false]);
+    }
+
+    #[test]
+    fn beraberlikte_hepsi_isaretlenir() {
+        let mut top = [false; 4];
+        assert_eq!(mark_top(&[6, 2, 6, 1], &mut top), 2);
+        assert_eq!(top, [true, false, true, false]);
+    }
+
+    #[test]
+    fn herkes_esitse_hepsi_berabere() {
+        let mut top = [false; 3];
+        assert_eq!(mark_top(&[4, 4, 4], &mut top), 3);
+        assert_eq!(top, [true, true, true]);
+    }
+
+    #[test]
+    fn bos_liste() {
+        let mut top: [bool; 0] = [];
+        assert_eq!(mark_top(&[], &mut top), 0);
     }
 
     #[test]

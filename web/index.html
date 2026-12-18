@@ -18,26 +18,29 @@
   --gold-light: #f3d77a;
   --text: #ece6d6;
   --muted: #9aa3bd;
-  --die-size: 110px;
+  --danger: #e06666;
   --radius: 14px;
 }
 
 * { box-sizing: border-box; }
 
-html, body {
+html {
+  background: var(--bg-1);
+}
+body {
   margin: 0;
-  min-height: 100%;
-  background: radial-gradient(ellipse at top, var(--bg-2), var(--bg-1) 70%) fixed;
+  min-height: 100vh;
+  background: radial-gradient(ellipse 120% 600px at top, var(--bg-2), var(--bg-1) 100%) no-repeat var(--bg-1);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
 /* =========================================================
-   2. SAYFA DÜZENİ
+   2. SAYFA DÜZENİ VE ORTAK BİLEŞENLER
    ========================================================= */
 .app {
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
   display: flex;
@@ -54,6 +57,18 @@ h1 {
   color: var(--gold-light);
   text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
 }
+
+h2 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: normal;
+  color: var(--gold-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+h2 small { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; }
 
 .panel {
   background: var(--panel);
@@ -86,7 +101,8 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
 .btn {
   width: 100%;
   min-height: 60px;
-  font-size: 1.25rem;
+  padding: 0 16px;
+  font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #1a1203;
@@ -98,39 +114,128 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
   touch-action: manipulation;
 }
 .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #6e5413, 0 4px 10px rgba(0, 0, 0, 0.5); }
-.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* İkincil (çerçeveli) buton */
+.btn.ghost {
+  color: var(--gold-light);
+  background: rgba(5, 8, 20, 0.6);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.btn.ghost:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+
+.btn.small { min-height: 48px; font-size: 1.05rem; }
+
+.hint { color: var(--muted); font-size: 0.92rem; margin: 10px 0 0; min-height: 1.2em; }
+.hint.error { color: var(--danger); }
+.hint:empty { display: none; }
 
 /* =========================================================
-   3. ZAR SAHNESİ (3D)
+   3. PARTİ KURULUMU (oyuncu ekle / sil)
    ========================================================= */
-.scene {
-  position: relative;
-  height: 260px;
-  perspective: 900px;
-  overflow: hidden;
+.add-row { display: flex; gap: 10px; }
+.add-row input { flex: 1; min-width: 0; }
+.add-row .btn { width: auto; min-width: 96px; min-height: 52px; }
+
+.players {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.players li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 14px;
+  min-height: 48px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 1.05rem;
+}
+.players .remove {
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.players .remove:active { color: var(--danger); }
+
+/* =========================================================
+   4. OYUNCU KARTLARI VE 3D ZAR
+   Her oyuncunun kendi küçük zar sahnesi var. Boyutlar --s'e göre.
+   ========================================================= */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.card {
+  --s: 58px; /* zar boyutu */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.card .pname {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card .pval {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+}
+
+/* Kazanan / berabere vurgusu */
+.card.winner {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), 0 0 24px rgba(212, 175, 55, 0.55);
+}
+.card.winner .pname::before { content: "🏆 "; }
+.card.tied { border-color: var(--gold-light); border-style: dashed; }
+
+.mini-scene {
+  position: relative;
+  height: calc(var(--s) * 2);
+  perspective: 600px;
+  overflow: hidden;
+  border-radius: 10px;
   background:
     radial-gradient(ellipse at 50% 85%, rgba(212, 175, 55, 0.12), transparent 60%),
     linear-gradient(180deg, #0a1128, #060a18);
-  border: 1px solid var(--border);
-}
-
-/* Zeminin hafif zemin çizgisi */
-.scene::after {
-  content: "";
-  position: absolute;
-  left: 10%; right: 10%; bottom: 46px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
 }
 
 /* Zarın yere düşen gölgesi */
 .shadow {
   position: absolute;
-  left: 50%; bottom: 30px;
-  width: calc(var(--die-size) * 1.1);
-  height: 22px;
-  margin-left: calc(var(--die-size) * -0.55);
+  left: 50%; bottom: calc(var(--s) * 0.18);
+  width: calc(var(--s) * 1.1);
+  height: calc(var(--s) * 0.2);
+  margin-left: calc(var(--s) * -0.55);
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(0, 0, 0, 0.7), transparent 70%);
 }
@@ -138,12 +243,13 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
 /* Fırlatma hareketi (konum) bu kapta, dönüş .cube içinde */
 .die-wrap {
   position: absolute;
-  left: 50%; bottom: 52px;
-  width: var(--die-size);
-  height: var(--die-size);
-  margin-left: calc(var(--die-size) / -2);
+  left: 50%; bottom: calc(var(--s) * 0.3);
+  width: var(--s);
+  height: var(--s);
+  margin-left: calc(var(--s) / -2);
   transform-style: preserve-3d;
 }
+.card:not(.rolled):not(.is-rolling) .die-wrap { opacity: 0.45; }
 
 .cube {
   position: relative;
@@ -159,19 +265,19 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   padding: 14%;
   background: radial-gradient(circle at 30% 30%, #fffdf5, #e9e1cc 75%);
-  border: 2px solid #c9bb94;
+  border: 1px solid #c9bb94;
   border-radius: 16%;
-  box-shadow: inset 0 0 14px rgba(120, 95, 40, 0.35);
+  box-shadow: inset 0 0 8px rgba(120, 95, 40, 0.35);
   backface-visibility: hidden;
 }
 
 /* Yüzlerin küp üzerindeki yerleşimi (karşılıklı yüzler toplamı 7) */
-.face-1 { transform: rotateY(0deg)   translateZ(calc(var(--die-size) / 2)); }
-.face-6 { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
-.face-3 { transform: rotateY(90deg)  translateZ(calc(var(--die-size) / 2)); }
-.face-4 { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); }
-.face-2 { transform: rotateX(90deg)  translateZ(calc(var(--die-size) / 2)); }
-.face-5 { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
+.face-1 { transform: rotateY(0deg)   translateZ(calc(var(--s) / 2)); }
+.face-6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.face-3 { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); }
+.face-4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.face-2 { transform: rotateX(90deg)  translateZ(calc(var(--s) / 2)); }
+.face-5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
 
 .pip {
   width: 72%;
@@ -179,7 +285,6 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
   margin: auto;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #3a3a3a, #000 70%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
 }
 .face-1 .pip { background: radial-gradient(circle at 35% 35%, #d23b3b, #6b0b0b 70%); width: 90%; height: 90%; }
 
@@ -188,55 +293,84 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
 .shadow.rolling   { animation: shadow 1.9s cubic-bezier(.25, .6, .35, 1) both; }
 
 @keyframes toss {
-  0%   { transform: translate(-140px, -230px) scale(0.75); }
-  32%  { transform: translate(-20px, 0) scale(1); }
-  46%  { transform: translate(5px, -70px); }
-  60%  { transform: translate(18px, 0); }
-  70%  { transform: translate(22px, -22px); }
-  80%  { transform: translate(24px, 0); }
-  88%  { transform: translate(24px, -5px); }
-  100% { transform: translate(24px, 0); }
+  0%   { transform: translate(calc(var(--s) * -1.3), calc(var(--s) * -1.8)) scale(0.75); }
+  32%  { transform: translate(calc(var(--s) * -0.2), 0) scale(1); }
+  46%  { transform: translate(calc(var(--s) * 0.05), calc(var(--s) * -0.6)); }
+  60%  { transform: translate(calc(var(--s) * 0.15), 0); }
+  70%  { transform: translate(calc(var(--s) * 0.18), calc(var(--s) * -0.2)); }
+  80%  { transform: translate(calc(var(--s) * 0.2), 0); }
+  88%  { transform: translate(calc(var(--s) * 0.2), calc(var(--s) * -0.05)); }
+  100% { transform: translate(calc(var(--s) * 0.2), 0); }
 }
 @keyframes shadow {
-  0%   { transform: translateX(-140px) scale(0.3); opacity: 0.2; }
-  32%  { transform: translateX(-20px) scale(1);   opacity: 1; }
-  46%  { transform: translateX(5px)   scale(0.7); opacity: 0.6; }
-  60%  { transform: translateX(18px)  scale(1);   opacity: 1; }
-  70%  { transform: translateX(22px)  scale(0.9); opacity: 0.85; }
-  80%, 100% { transform: translateX(24px) scale(1); opacity: 1; }
+  0%   { transform: translateX(calc(var(--s) * -1.3))  scale(0.3); opacity: 0.2; }
+  32%  { transform: translateX(calc(var(--s) * -0.2))  scale(1);   opacity: 1; }
+  46%  { transform: translateX(calc(var(--s) * 0.05))  scale(0.7); opacity: 0.6; }
+  60%  { transform: translateX(calc(var(--s) * 0.15))  scale(1);   opacity: 1; }
+  70%  { transform: translateX(calc(var(--s) * 0.18))  scale(0.9); opacity: 0.85; }
+  80%, 100% { transform: translateX(calc(var(--s) * 0.2)) scale(1); opacity: 1; }
 }
 
 /* Dönüş: yavaşlayarak hedef yüzde durur */
 .cube.rolling { transition: transform 1.9s cubic-bezier(.15, .7, .2, 1); }
 
 /* =========================================================
-   4. SONUÇ ALANI
+   5. SONUÇ PANELİ VE PAYLAŞ
    ========================================================= */
-.result {
-  text-align: center;
-  min-height: 92px;
-}
+.result { text-align: center; }
 .result .item {
   color: var(--gold-light);
   font-family: Georgia, serif;
-  font-size: 1.2rem;
-  min-height: 1.5em;
+  font-size: 1.15rem;
+  min-height: 1.4em;
 }
-.result .value {
-  font-size: 3rem;
+.result .headline {
+  margin: 6px 0 4px;
+  font-size: 1.6rem;
   font-weight: 800;
   color: var(--gold);
   text-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
-  line-height: 1.1;
 }
-.result .hint { color: var(--muted); font-size: 0.95rem; }
+.result .share-text {
+  margin: 8px 0 14px;
+  padding: 10px 12px;
+  background: rgba(5, 8, 20, 0.7);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.98rem;
+  text-align: left;
+  word-break: break-word;
+}
+.actions { display: flex; flex-direction: column; gap: 12px; }
+
+/* Kopyalandı bildirimi */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  padding: 12px 20px;
+  background: #1c2547;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold-light);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+[hidden] { display: none !important; }
 
 /* =========================================================
-   5. HAREKETİ AZALT: 3D yerine düz 2D geçiş
+   6. HAREKETİ AZALT: 3D yerine düz 2D geçiş
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   .die-wrap.rolling, .shadow.rolling { animation: none; }
   .cube.rolling { transition: none; animation: fade2d 0.35s ease-out both; }
+  .toast { transition: none; }
   @keyframes fade2d {
     from { opacity: 0; }
     to   { opacity: 1; }
@@ -248,43 +382,57 @@ input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba
 <main class="app">
   <h1>⚔ Drop Paylaşım Zarı ⚔</h1>
 
+  <!-- Parti kurulumu -->
+  <section class="panel">
+    <h2>Parti <small id="playerCount">0 / 8</small></h2>
+    <form class="add-row" id="addForm" autocomplete="off">
+      <input id="playerName" type="text" placeholder="Oyuncu adı" maxlength="16" aria-label="Oyuncu adı" enterkeyhint="done">
+      <button class="btn small" type="submit" id="addBtn">Ekle</button>
+    </form>
+    <ul class="players" id="playerList"></ul>
+    <p class="hint" id="partyHint"></p>
+  </section>
+
   <!-- Eşya adı -->
   <section class="panel">
     <label for="itemName">Düşen eşya (isteğe bağlı)</label>
     <input id="itemName" type="text" placeholder="ör. +7 Kılıç" maxlength="60" autocomplete="off">
   </section>
 
-  <!-- Zar sahnesi -->
-  <section class="scene" aria-hidden="true">
-    <div class="shadow" id="shadow"></div>
-    <div class="die-wrap" id="dieWrap">
-      <div class="cube" id="cube"></div>
+  <!-- Oyuncu kartları: her birinde zar ve kendi "At" butonu -->
+  <section class="cards" id="cards" aria-live="polite"></section>
+
+  <button class="btn" id="rollAllBtn" type="button">🎲 Hepsi birden at</button>
+
+  <!-- Sonuç ve paylaş -->
+  <section class="panel result" id="resultPanel" hidden aria-live="polite">
+    <div class="item" id="resultItem"></div>
+    <div class="headline" id="resultHeadline"></div>
+    <div class="share-text" id="shareText"></div>
+    <div class="actions">
+      <button class="btn" id="copyBtn" type="button">📋 Sonucu kopyala</button>
+      <button class="btn ghost" id="newRoundBtn" type="button">↻ Yeni tur</button>
     </div>
   </section>
-
-  <!-- Sonuç -->
-  <section class="result" aria-live="polite">
-    <div class="item" id="resultItem"></div>
-    <div class="value" id="resultValue">–</div>
-    <div class="hint" id="resultHint">Zar atmak için butona bas.</div>
-  </section>
-
-  <button class="btn" id="rollBtn" type="button">🎲 Zar At</button>
 </main>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 "use strict";
 
 /* =========================================================
    1. RUST ÇEKİRDEĞİ (WebAssembly)
-   Zar sonucu Rust'ta (zar-core/src/lib.rs) üretilir. Derlenmiş modül
-   build.sh tarafından aşağıya base64 olarak gömülür.
+   Zar sonucu ve kazanan Rust'ta (zar-core/src/lib.rs) belirlenir.
+   Derlenmiş modül build.sh tarafından aşağıya base64 olarak gömülür.
    Rust'a tek rastgelelik kaynağı olarak crypto.getRandomValues verilir;
    Math.random kullanılmaz.
    ========================================================= */
 const WASM_BASE64 = "__WASM_BASE64__";
+const MAX_PLAYERS = 8;
+const MIN_PLAYERS = 2;
 
-let core = null; // { roll_die(): number, random_in_range(min, max): number }
+let core = null; // Rust dışa aktarımları (roll_die, mark_top_players, ...)
 
 async function loadCore() {
   const bytes = Uint8Array.from(atob(WASM_BASE64), c => c.charCodeAt(0));
@@ -301,8 +449,147 @@ async function loadCore() {
   core = instance.exports;
 }
 
+/**
+ * Sonuçları Rust'a verip en yüksek sonucu alanları bulur.
+ * Dönüş: en yüksek sonucu alan oyuncuların sıra numaraları.
+ * Tek eleman → kazanan, birden fazla → beraberlik.
+ */
+function findTop(values) {
+  const mem = core.memory.buffer;
+  new Uint32Array(mem, core.results_ptr(), MAX_PLAYERS).set(values);
+  const count = core.mark_top_players(values.length);
+  const flags = new Uint8Array(mem, core.top_ptr(), MAX_PLAYERS);
+  const top = [];
+  for (let i = 0; i < values.length; i++) if (flags[i]) top.push(i);
+  console.assert(top.length === count);
+  return top;
+}
+
 /* =========================================================
-   2. ZAR YÜZLERİNİ OLUŞTURMA
+   2. KAYIT (localStorage)
+   Oyuncu adları kaydedilir, her seferinde yeniden yazılmaz.
+   ========================================================= */
+const STORAGE_PLAYERS = "dropZari.players";
+
+function loadPlayers() {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || "[]");
+    return Array.isArray(list)
+      ? list.filter(n => typeof n === "string" && n.trim()).slice(0, MAX_PLAYERS)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePlayers() {
+  try {
+    localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(state.players));
+  } catch {
+    // Gizli sekme vb.: kayıt olmazsa uygulama yine çalışır.
+  }
+}
+
+/* =========================================================
+   3. DURUM
+   ========================================================= */
+const state = {
+  players: loadPlayers(), // ["Ahmet", "Ali", ...]
+  results: [],            // her oyuncunun zarı (null = henüz atmadı)
+  rolling: new Set(),     // şu an zarı dönen oyuncular
+  round: 0,               // tur sayacı: eski turun animasyonu yeni tura yazılmasın
+};
+
+function resetRound() {
+  state.results = state.players.map(() => null);
+  state.rolling.clear();
+  state.round++;
+}
+
+const els = {
+  addForm: document.getElementById("addForm"),
+  playerName: document.getElementById("playerName"),
+  addBtn: document.getElementById("addBtn"),
+  playerList: document.getElementById("playerList"),
+  playerCount: document.getElementById("playerCount"),
+  partyHint: document.getElementById("partyHint"),
+  item: document.getElementById("itemName"),
+  cards: document.getElementById("cards"),
+  rollAllBtn: document.getElementById("rollAllBtn"),
+  resultPanel: document.getElementById("resultPanel"),
+  resultItem: document.getElementById("resultItem"),
+  resultHeadline: document.getElementById("resultHeadline"),
+  shareText: document.getElementById("shareText"),
+  copyBtn: document.getElementById("copyBtn"),
+  newRoundBtn: document.getElementById("newRoundBtn"),
+  toast: document.getElementById("toast"),
+};
+
+/* =========================================================
+   4. PARTİ KURULUMU: oyuncu ekle / sil
+   ========================================================= */
+function setPartyHint(text, isError = false) {
+  els.partyHint.textContent = text;
+  els.partyHint.classList.toggle("error", isError);
+}
+
+function addPlayer(rawName) {
+  const name = rawName.trim().replace(/\s+/g, " ");
+  if (!name || state.rolling.size > 0) return;
+  if (state.players.length >= MAX_PLAYERS) {
+    setPartyHint(`En fazla ${MAX_PLAYERS} oyuncu eklenebilir.`, true);
+    return;
+  }
+  const exists = state.players.some(p => p.toLocaleLowerCase("tr") === name.toLocaleLowerCase("tr"));
+  if (exists) {
+    setPartyHint(`"${name}" zaten partide.`, true);
+    return;
+  }
+  state.players.push(name);
+  savePlayers();
+  els.playerName.value = "";
+  setPartyHint("");
+  resetRound();
+  render();
+}
+
+function removePlayer(index) {
+  if (state.rolling.size > 0) return;
+  state.players.splice(index, 1);
+  savePlayers();
+  resetRound();
+  render();
+}
+
+function renderParty() {
+  els.playerList.replaceChildren(...state.players.map((name, i) => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.textContent = name;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "remove";
+    btn.textContent = "×";
+    btn.setAttribute("aria-label", `${name} oyuncusunu sil`);
+    btn.disabled = state.rolling.size > 0;
+    btn.addEventListener("click", () => removePlayer(i));
+    li.append(span, btn);
+    return li;
+  }));
+
+  const n = state.players.length;
+  const busy = state.rolling.size > 0; // zar dönerken parti değiştirilemez
+  els.playerCount.textContent = `${n} / ${MAX_PLAYERS}`;
+  els.addBtn.disabled = n >= MAX_PLAYERS || busy;
+  els.playerName.disabled = n >= MAX_PLAYERS || busy;
+
+  if (n < MIN_PLAYERS) setPartyHint(`Zar atmak için en az ${MIN_PLAYERS} oyuncu ekle.`);
+  else if (n >= MAX_PLAYERS) setPartyHint("Parti dolu.");
+  else if (!els.partyHint.classList.contains("error")) setPartyHint("");
+}
+
+/* =========================================================
+   5. 3D ZAR
    Her yüz 3x3 ızgara; noktaların ızgaradaki konumları (0-8).
    ========================================================= */
 const PIP_LAYOUT = {
@@ -314,23 +601,7 @@ const PIP_LAYOUT = {
   6: [0, 2, 3, 5, 6, 8],
 };
 
-function buildDie(cubeEl) {
-  for (let n = 1; n <= 6; n++) {
-    const face = document.createElement("div");
-    face.className = "face face-" + n;
-    for (let cell = 0; cell < 9; cell++) {
-      const slot = document.createElement("div");
-      if (PIP_LAYOUT[n].includes(cell)) slot.className = "pip";
-      face.appendChild(slot);
-    }
-    cubeEl.appendChild(face);
-  }
-}
-
-/* =========================================================
-   3. YÜZ → KÜP DÖNÜŞÜ
-   Hangi değerin üstte/önde görüneceği için küpün açısı.
-   ========================================================= */
+// Hangi değerin önde görüneceği için küpün açısı
 const FACE_ROTATION = {
   1: { x: 0,   y: 0 },
   6: { x: 0,   y: 180 },
@@ -340,43 +611,57 @@ const FACE_ROTATION = {
   5: { x: 90,  y: 0 },
 };
 
-// Küpün o anki toplam açısı (her atışta ileri doğru dönmeye devam etsin diye)
-const rot = { x: 0, y: 0, z: 0 };
-
-// Sabit bakış eğimi: zar düz dursa da izleyiciye 3D görünsün.
-// Dönüşlerden ÖNCE (solda) uygulandığı için hangi yüzün önde olduğunu değiştirmez.
+// Sabit bakış eğimi: dönüşlerden ÖNCE (solda) uygulandığı için
+// hangi yüzün önde olduğunu değiştirmez, zarı 3D gösterir.
 const TILT = { x: -18, y: 22 };
 
-/** Küpün transform değeri. Fonksiyon listesi hep aynı → CSS açıları tek tek yumuşakça geçirir. */
-function cubeTransform() {
-  return `rotateX(${TILT.x}deg) rotateY(${TILT.y}deg) ` +
-         `rotateX(${rot.x}deg) rotateY(${rot.y}deg) rotateZ(${rot.z}deg)`;
+const ROLL_MS = 1900;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/** Tek bir zar oluşturur: { scene, cube, wrap, shadow, rot } */
+function createDie() {
+  const scene = document.createElement("div");
+  scene.className = "mini-scene";
+  scene.setAttribute("aria-hidden", "true");
+
+  const shadow = document.createElement("div");
+  shadow.className = "shadow";
+  const wrap = document.createElement("div");
+  wrap.className = "die-wrap";
+  const cube = document.createElement("div");
+  cube.className = "cube";
+
+  for (let n = 1; n <= 6; n++) {
+    const face = document.createElement("div");
+    face.className = "face face-" + n;
+    for (let cell = 0; cell < 9; cell++) {
+      const slot = document.createElement("div");
+      if (PIP_LAYOUT[n].includes(cell)) slot.className = "pip";
+      face.appendChild(slot);
+    }
+    cube.appendChild(face);
+  }
+
+  wrap.appendChild(cube);
+  scene.append(shadow, wrap);
+
+  const die = { scene, cube, wrap, shadow, rot: { x: 0, y: 0, z: 0 } };
+  applyRotation(die);
+  return die;
+}
+
+/** Fonksiyon listesi hep aynı → CSS açıları tek tek yumuşakça geçirir. */
+function applyRotation(die) {
+  const r = die.rot;
+  die.cube.style.transform =
+    `rotateX(${TILT.x}deg) rotateY(${TILT.y}deg) ` +
+    `rotateX(${r.x}deg) rotateY(${r.y}deg) rotateZ(${r.z}deg)`;
 }
 
 /** Mevcut açıdan ileriye, en az `minTurns` tam tur ekleyerek hedef açıyı bul */
 function forwardAngle(current, target, minTurns) {
-  let a = target + 360 * Math.ceil((current - target) / 360);
-  return a + 360 * minTurns;
+  return target + 360 * Math.ceil((current - target) / 360) + 360 * minTurns;
 }
-
-/* =========================================================
-   4. ZAR ATMA
-   ========================================================= */
-const ROLL_MS = 1900;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-const els = {
-  item: document.getElementById("itemName"),
-  cube: document.getElementById("cube"),
-  wrap: document.getElementById("dieWrap"),
-  shadow: document.getElementById("shadow"),
-  btn: document.getElementById("rollBtn"),
-  resItem: document.getElementById("resultItem"),
-  resValue: document.getElementById("resultValue"),
-  resHint: document.getElementById("resultHint"),
-};
-
-let rolling = false;
 
 /** Animasyon sınıfını sıfırlayıp yeniden başlatır */
 function restartClass(el, cls) {
@@ -385,61 +670,228 @@ function restartClass(el, cls) {
   el.classList.add(cls);
 }
 
-function rollDie() {
-  if (rolling || !core) return;
-  rolling = true;
-  els.btn.disabled = true;
-
-  const value = core.roll_die();
+/** Zarı fırlatıp `value` yüzünde durdurur. Bitince Promise çözülür. */
+function animateDie(die, value) {
   const face = FACE_ROTATION[value];
+  // Dönüş sayısı da Rust çekirdeğinden (yalnızca görsel çeşitlilik için)
+  die.rot.x = forwardAngle(die.rot.x, face.x, core.random_in_range(2, 4));
+  die.rot.y = forwardAngle(die.rot.y, face.y, core.random_in_range(2, 4));
+  die.rot.z = forwardAngle(die.rot.z, 0, core.random_in_range(1, 2)); // 360'ın katı
 
-  // Dönüş sayısı da Rust çekirdeğinden (sadece görsel çeşitlilik için)
-  rot.x = forwardAngle(rot.x, face.x, core.random_in_range(2, 4));
-  rot.y = forwardAngle(rot.y, face.y, core.random_in_range(2, 4));
-  rot.z = forwardAngle(rot.z, 0, core.random_in_range(1, 2)); // 360'ın katı: sonucu değiştirmez
-
-  els.resValue.textContent = "…";
-  els.resHint.textContent = "Zar dönüyor…";
-  els.resItem.textContent = "";
-
-  restartClass(els.cube, "rolling");
+  restartClass(die.cube, "rolling");
   if (!reduceMotion.matches) {
-    restartClass(els.wrap, "rolling");
-    restartClass(els.shadow, "rolling");
+    restartClass(die.wrap, "rolling");
+    restartClass(die.shadow, "rolling");
   }
-  els.cube.style.transform = cubeTransform();
+  applyRotation(die);
 
-  setTimeout(() => showResult(value), reduceMotion.matches ? 350 : ROLL_MS);
-}
-
-function showResult(value) {
-  const item = els.item.value.trim();
-  els.resItem.textContent = item ? item : "";
-  els.resValue.textContent = value;
-  els.resHint.textContent = "Tekrar atmak için butona bas.";
-  els.btn.disabled = false;
-  rolling = false;
+  return new Promise(resolve => setTimeout(resolve, reduceMotion.matches ? 350 : ROLL_MS));
 }
 
 /* =========================================================
-   5. BAŞLAT
+   6. OYUNCU KARTLARI VE ZAR ATMA
    ========================================================= */
-buildDie(els.cube);
-els.cube.style.transform = cubeTransform();
-els.btn.addEventListener("click", rollDie);
+let cardViews = []; // her oyuncu için { card, die, val, btn }
 
-// Çekirdek yüklenene kadar buton kapalı. Yüklenemezse güvensiz
-// bir yedeğe geçilmez; hata gösterilir.
-els.btn.disabled = true;
-els.resHint.textContent = "Zar hazırlanıyor…";
+function buildCards() {
+  cardViews = state.players.map((name, i) => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const pname = document.createElement("span");
+    pname.className = "pname";
+    pname.textContent = name;
+    const val = document.createElement("span");
+    val.className = "pval";
+    head.append(pname, val);
+
+    const die = createDie();
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn small";
+    btn.addEventListener("click", () => rollPlayer(i));
+
+    card.append(head, die.scene, btn);
+    return { card, die, val, btn };
+  });
+  els.cards.replaceChildren(...cardViews.map(v => v.card));
+}
+
+function canRoll() {
+  return core !== null && state.players.length >= MIN_PLAYERS;
+}
+
+async function rollPlayer(i) {
+  if (!canRoll() || state.results[i] !== null || state.rolling.has(i)) return;
+
+  const value = core.roll_die();
+  const round = state.round;
+  state.rolling.add(i);
+  updateCards();
+  renderParty();
+
+  await animateDie(cardViews[i].die, value);
+  if (round !== state.round) return; // bu arada parti değişti / yeni tur başladı
+
+  state.rolling.delete(i);
+  state.results[i] = value;
+  updateCards();
+  renderParty();
+  renderResult();
+}
+
+function rollAll() {
+  state.players.forEach((_, i) => rollPlayer(i));
+}
+
+/** Kartların buton, değer ve vurgu durumlarını günceller */
+function updateCards() {
+  const done = roundComplete();
+  const top = done ? findTop(state.results) : [];
+
+  cardViews.forEach((v, i) => {
+    const result = state.results[i];
+    const isRolling = state.rolling.has(i);
+    v.val.textContent = result ?? (isRolling ? "…" : "–");
+    v.btn.textContent = result !== null ? "✓ Attı" : isRolling ? "Dönüyor…" : "🎲 At";
+    v.btn.disabled = !canRoll() || result !== null || isRolling;
+    v.card.classList.toggle("rolled", result !== null);
+    v.card.classList.toggle("is-rolling", isRolling);
+    v.card.classList.toggle("winner", top.length === 1 && top[0] === i);
+    v.card.classList.toggle("tied", top.length > 1 && top.includes(i));
+  });
+
+  const anyLeft = state.results.some((r, i) => r === null && !state.rolling.has(i));
+  els.rollAllBtn.disabled = !canRoll() || !anyLeft;
+  els.rollAllBtn.hidden = state.players.length === 0;
+}
+
+function roundComplete() {
+  return state.results.length >= MIN_PLAYERS && state.results.every(r => r !== null);
+}
+
+/* =========================================================
+   7. SONUÇ VE PAYLAŞ METNİ
+   ör. "+7 Kılıç → Ahmet kazandı (6). Diğerleri: Ali 4, Veli 2"
+   ========================================================= */
+function buildSummary() {
+  const top = findTop(state.results);
+  const best = state.results[top[0]];
+  const topNames = top.map(i => state.players[i]);
+
+  const others = state.players
+    .map((name, i) => ({ name, value: state.results[i], i }))
+    .filter(p => !top.includes(p.i))
+    .sort((a, b) => b.value - a.value)
+    .map(p => `${p.name} ${p.value}`);
+
+  const headline = top.length === 1
+    ? `${topNames[0]} kazandı (${best})`
+    : `Berabere: ${topNames.join(", ")} (${best})`;
+
+  const item = els.item.value.trim();
+  let text = item ? `${item} → ${headline}.` : `🎲 ${headline}.`;
+  if (others.length) text += ` Diğerleri: ${others.join(", ")}`;
+
+  return { headline, item, text, tie: top.length > 1 };
+}
+
+function renderResult() {
+  if (!roundComplete()) {
+    els.resultPanel.hidden = true;
+    return;
+  }
+  const s = buildSummary();
+  els.resultItem.textContent = s.item;
+  els.resultHeadline.textContent = (s.tie ? "🤝 " : "🏆 ") + s.headline;
+  els.shareText.textContent = s.text;
+  els.resultPanel.hidden = false;
+}
+
+/* =========================================================
+   8. KOPYALA (WhatsApp / Discord'a yapıştırmak için)
+   ========================================================= */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Eski tarayıcı veya dosyadan açılmış sayfa: gizli metin alanıyla kopyala
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
+
+let toastTimer = 0;
+function showToast(text) {
+  els.toast.textContent = text;
+  els.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2000);
+}
+
+async function copyResult() {
+  if (!roundComplete()) return;
+  const ok = await copyText(buildSummary().text);
+  showToast(ok ? "✓ Kopyalandı" : "Kopyalanamadı, metni elle seç");
+}
+
+/* =========================================================
+   9. ÇİZİM VE OLAYLAR
+   ========================================================= */
+function render() {
+  renderParty();
+  buildCards();
+  updateCards();
+  renderResult();
+}
+
+els.addForm.addEventListener("submit", e => {
+  e.preventDefault();
+  addPlayer(els.playerName.value);
+  els.playerName.focus();
+});
+els.playerName.addEventListener("input", () => {
+  if (els.partyHint.classList.contains("error")) {
+    els.partyHint.classList.remove("error");
+    renderParty();
+  }
+});
+els.item.addEventListener("input", renderResult);
+els.rollAllBtn.addEventListener("click", rollAll);
+els.copyBtn.addEventListener("click", copyResult);
+els.newRoundBtn.addEventListener("click", () => {
+  resetRound();
+  render();
+  window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+});
+
+/* =========================================================
+   10. BAŞLAT
+   Çekirdek yüklenene kadar zar butonları kapalı. Yüklenemezse
+   güvensiz bir yedeğe geçilmez; hata gösterilir.
+   ========================================================= */
+resetRound();
+render();
 loadCore()
   .then(() => {
-    els.btn.disabled = false;
-    els.resHint.textContent = "Zar atmak için butona bas.";
+    updateCards();
   })
   .catch(err => {
     console.error(err);
-    els.resHint.textContent = "Zar motoru yüklenemedi. Tarayıcın WebAssembly desteklemiyor olabilir.";
+    setPartyHint("Zar motoru yüklenemedi. Tarayıcın WebAssembly desteklemiyor olabilir.", true);
   });
 </script>
 </body>

@@ -26,8 +26,16 @@ düştüğünde herkes zar atar, kazanan şeffaf ve adil şekilde belli olur.
 **Canlı site:** https://ardacck100-rgb.github.io/drop-paylasim-zari/
 
 1. Siteyi telefonda veya bilgisayarda aç (ya da [`index.html`](index.html) dosyasını indirip tarayıcıda aç).
-2. İstersen düşen eşyanın adını yaz (ör. `+7 Kılıç`). Boş bırakabilirsin.
-3. **🎲 Zar At** butonuna bas. Zar fırlatılır, sekip yavaşlar ve sonuç yüzünde durur.
+2. **Parti** bölümüne 2-8 oyuncu ekle. Adlar tarayıcıda saklanır, bir sonraki açılışta yeniden yazman gerekmez.
+3. İstersen düşen eşyanın adını yaz (ör. `+7 Kılıç`). Boş bırakabilirsin.
+4. Her oyuncu kendi kartındaki **🎲 At** butonuna basar ya da **Hepsi birden at** ile tüm zarlar aynı anda atılır.
+5. Herkes attığında kazanan vurgulanır. **📋 Sonucu kopyala** ile şu metni WhatsApp veya Discord'a yapıştırabilirsin:
+
+   ```
+   +7 Kılıç → Ahmet kazandı (6). Diğerleri: Mehmet 5, Ali 4, Veli 2
+   ```
+
+6. **↻ Yeni tur** ile bir sonraki drop için zarları sıfırla.
 
 İnternet bağlantısı gerekmez. Dosyayı WhatsApp veya Discord üzerinden partiye gönderebilirsin.
 
@@ -42,15 +50,15 @@ Uygulama madde madde geliştiriliyor.
 
 | # | Özellik | Durum |
 |---|---|---|
-| 1 | Parti kurulumu: 2-8 oyuncu, adlar kaydedilir | ⏳ Planlandı |
+| 1 | Parti kurulumu: 2-8 oyuncu, adlar kaydedilir | ✅ Hazır |
 | 2 | Eşya adı girişi (isteğe bağlı) | ✅ Hazır |
 | 3 | Zar modu: Klasik (6 yüzlü) / Yüzdelik (1-100) | 🟡 Klasik hazır, yüzdelik planlandı |
-| 4 | 3D zar atma animasyonu (fırlatma, sekme, yavaşlayıp durma) | ✅ Hazır (oyuncu başına butonlar 1. maddeyle gelecek) |
+| 4 | 3D zar atma: oyuncu başına buton ve "Hepsi birden at" | ✅ Hazır |
 | 5 | Adil rastgelelik (`crypto.getRandomValues`) | ✅ Hazır (Rust çekirdeğinde) |
-| 6 | Beraberlikte yalnızca berabere kalanlar tekrar atar | ⏳ Planlandı |
+| 6 | Beraberlikte yalnızca berabere kalanlar tekrar atar | 🟡 Beraberlik gösteriliyor, tekrar atış planlandı |
 | 7 | Kazanan vurgusu, konfeti ve parlama efekti | ⏳ Planlandı |
 | 8 | Tur geçmişi (localStorage), silme butonu | ⏳ Planlandı |
-| 9 | Sonucu tek tuşla kopyala (WhatsApp/Discord metni) | ⏳ Planlandı |
+| 9 | Sonucu tek tuşla kopyala (WhatsApp/Discord metni) | ✅ Hazır |
 | 10 | Zar sesi ve titreşim, açma/kapama | ⏳ Planlandı |
 | – | PWA: telefona "Ana ekrana ekle" | ⏳ Planlandı |
 
@@ -63,16 +71,17 @@ Uygulama madde madde geliştiriliyor.
 │                                                                        │
 │  Arayüz (HTML + CSS + JS)                 Rust çekirdeği (WebAssembly) │
 │  ─────────────────────────                ──────────────────────────── │
-│  • eşya adı, buton, sonuç      roll_die() │ • yansız zar (1-6)         │
+│  • parti, eşya adı, butonlar   roll_die() │ • yansız zar (1-6)         │
 │  • CSS 3D küp + animasyon   ────────────► │ • reddetme örneklemesi     │
-│                                           │                            │
+│  • kopyalanacak metin   mark_top_players()│ • kazanan / beraberlik     │
+│  • localStorage (oyuncular) ────────────► │                            │
 │  crypto.getRandomValues     ◄──────────── │ env.crypto_random_u32()    │
 │  (tarayıcının güvenli RNG'si)             │                            │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Rust (`zar-core`)** zar kurallarını ve sonucu üretir. Harici crate kullanılmaz. Tarayıcı derlemesi `no_std`, boyutu yaklaşık 250 bayt.
-- **JavaScript** Rust'a tek bir şey verir: `crypto.getRandomValues` ile üretilmiş 32 bitlik rastgele sayı. Sonuca kendisi karar vermez, yalnızca Rust'ın döndürdüğü sayıyı gösterir.
+- **Rust (`zar-core`)** zar kurallarını, sonucu ve kazananı (en yüksek zar, beraberlik) belirler. Harici crate kullanılmaz. Tarayıcı derlemesi `no_std`, boyutu 1 KB'tan küçük.
+- **JavaScript** Rust'a `crypto.getRandomValues` ile üretilmiş 32 bitlik rastgele sayılar verir. Sonuca ya da kazanana kendisi karar vermez; Rust'ın döndürdüğünü gösterir, oyuncu adlarını saklar ve paylaşım metnini hazırlar.
 - Zar, gelen sonuca göre döndürülür. Animasyon sonucu belirlemez, sadece gösterir.
 - WebAssembly yüklenemezse uygulama güvensiz bir yedek yönteme geçmez. Zar butonu kapalı kalır ve hata mesajı görünür.
 
@@ -98,6 +107,7 @@ loop {
 
 Bu davranış birim testleriyle doğrulanır: sınır üstü değerlerin atılması,
 sonucun hep aralıkta kalması ve 600.000 atışta dağılımın eşit olması.
+Kazanan ve beraberlik tespiti (`mark_top`) de ayrıca test edilir.
 
 ---
 
@@ -157,5 +167,5 @@ drop-paylasim-zari/
 │  └─ index.html         Arayüz şablonu (HTML + CSS + JS, 3D zar)
 └─ zar-core/             Rust çekirdeği (harici bağımlılık yok)
    ├─ Cargo.toml
-   └─ src/lib.rs         Yansız zar, WebAssembly arayüzü, testler
+   └─ src/lib.rs         Yansız zar, kazanan tespiti, WebAssembly arayüzü, testler
 ```
