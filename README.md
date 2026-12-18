@@ -23,7 +23,9 @@ düştüğünde herkes zar atar, kazanan şeffaf ve adil şekilde belli olur.
 
 ## Kullanım
 
-1. [`index.html`](index.html) dosyasını telefonda veya bilgisayarda bir tarayıcıyla aç.
+**Canlı site:** https://ardacck100-rgb.github.io/drop-paylasim-zari/
+
+1. Siteyi telefonda veya bilgisayarda aç (ya da [`index.html`](index.html) dosyasını indirip tarayıcıda aç).
 2. İstersen düşen eşyanın adını yaz (ör. `+7 Kılıç`). Boş bırakabilirsin.
 3. **🎲 Zar At** butonuna bas. Zar fırlatılır, sekip yavaşlar ve sonuç yüzünde durur.
 
@@ -130,6 +132,13 @@ Yalnızca testleri çalıştırmak için:
 cargo test --manifest-path zar-core/Cargo.toml
 ```
 
+### Yayın (GitHub Pages)
+
+`main` dalına her push'ta [`.github/workflows/pages.yml`](.github/workflows/pages.yml)
+testleri çalıştırır, `build.sh` ile `index.html`'i yeniden üretir ve siteyi
+yayınlar. Repo ayarlarında bir kez **Settings → Pages → Source: GitHub Actions**
+seçili olmalıdır.
+
 > ⚠️ Kökteki `index.html` derlemeyle **üretilen** dosyadır, elle düzenleme.
 > Değişiklikleri `web/index.html` (arayüz) veya `zar-core/src/lib.rs` (mantık)
 > içinde yap, ardından `./build.sh` çalıştır.
@@ -142,6 +151,8 @@ cargo test --manifest-path zar-core/Cargo.toml
 drop-paylasim-zari/
 ├─ index.html            Üretilen tek dosya: dağıtılacak olan bu
 ├─ build.sh              Test → wasm derleme → index.html üretimi
+├─ .github/workflows/
+│  └─ pages.yml          Her push'ta test, derleme ve GitHub Pages yayını
 ├─ web/
 │  └─ index.html         Arayüz şablonu (HTML + CSS + JS, 3D zar)
 └─ zar-core/             Rust çekirdeği (harici bağımlılık yok)
